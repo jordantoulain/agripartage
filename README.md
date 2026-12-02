@@ -20,19 +20,17 @@ Le projet remplace les outils papier et tableurs existants par une gestion centr
 
 ## Compilation et tests
 
-> [!NOTE]
-> Le dépôt contient actuellement la phase d'analyse des données (`docs/analyse/`) et la configuration de sécurisation de la forge. La couche modèle Java/JPA (Partie 3) sera ajoutée dans les prochains lots.
-
-Une fois le projet Maven initialisé à la racine (`pom.xml`), exécuter :
+Le backend Spring Boot se trouve dans le dossier `api/` (le frontend sera ajouté ultérieurement dans `web/`).
 
 ```bash
-# Compilation, vérification et exécution des tests (JUnit 5 / @DataJpaTest)
+cd api
 mvn -B verify
 ```
 
 Pour lancer uniquement les tests unitaires :
 
 ```bash
+cd api
 mvn test
 ```
 
@@ -65,10 +63,16 @@ Pour l'héritage `Materiel` (classe abstraite) → `Automoteur` / `OutilAttele`,
 ```text
 agripartage/
 ├── .github/
-│   ├── CODEOWNERS          # Propriété du modèle (src/main/java/**/model/)
-│   └── dependabot.yml      # Surveillance hebdomadaire Maven et GitHub Actions
+│   ├── CODEOWNERS          # Propriété du modèle (api/src/main/java/**/model/)
+│   ├── dependabot.yml      # Surveillance hebdomadaire Maven (/api) et GitHub Actions
+│   └── workflows/
+│       └── ci.yml          # CI Maven (mvn -B verify) sur PR vers main
+├── api/                    # Application backend Java 21 / Spring Boot 3
+│   └── pom.xml
 ├── docs/
 │   └── analyse/            # Dictionnaire, règles de gestion, UML, MCD/MLD, justifications, anomalies
+├── docker-compose.yml      # PostgreSQL + pgAdmin
+├── .env.example
 ├── README.md
 └── SECURITY.md             # Procédure de signalement privé des vulnérabilités
 ```
