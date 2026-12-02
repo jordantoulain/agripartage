@@ -1,0 +1,80 @@
+flowchart TB
+    classDef entite fill:#f0f7ff,stroke:#1d4ed8,stroke-width:2px,color:#0f172a
+    classDef assoc fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#0f172a
+    classDef heritage fill:#f3e8ff,stroke:#7e22ce,stroke-width:1.5px,color:#0f172a
+
+    E_EXP["EXPLOITATION\n──────────\n[ID] id_exploitation\nsiret\nraison_sociale\nforme_juridique\nadresse\ndate_adhesion\nnb_parts_sociales"]:::entite
+
+    E_AGR["AGRICULTEUR\n──────────\n[ID] id_agriculteur\nnom\nprenom\ntelephone\nemail"]:::entite
+
+    E_MAT["MATERIEL\n──────────\n[ID] id_materiel\nnumero_inventaire\ndesignation\nmarque\nmodele\ndate_achat\nprix_achat\netat"]:::entite
+
+    H_XT{"XT - Partition"}:::heritage
+
+    E_AUT["AUTOMOTEUR\n──────────\npuissance_ch\ncompteur_horaire\nimmatriculation"]:::entite
+
+    E_OUT["OUTIL_ATTELE\n──────────\nlargeur_travail\npuissance_min_tracteur"]:::entite
+
+    E_CAT["CATEGORIE\n──────────\n[ID] id_categorie\nlibelle\nunite_facturation\navec_chauffeur_possible"]:::entite
+
+    E_TAR["TARIF\n──────────\n[ID] id_tarif\nannee\ntarif_ht"]:::entite
+
+    E_RES["RESERVATION\n──────────\n[ID] id_reservation\nnumero\ndate_debut\ndate_fin\ndate_demande\nstatut"]:::entite
+
+    E_BON["BON_DE_TRAVAIL\n──────────\n[ID] id_bon\nnumero\ndate_utilisation\nquantite_realisee\ncommune\nobservations\ncompteur_depart\ncompteur_retour\nheures_chauffeur\ntaux_horaire_chauffeur"]:::entite
+
+    E_SAL["SALARIE\n──────────\n[ID] id_salarie\nmatricule\nnom\nprenom\ndate_embauche\nposte\ntaux_horaire_facturation"]:::entite
+
+    E_INT["INTERVENTION\n──────────\n[ID] id_intervention\nnumero\ndate_intervention\ntype_intervention\nduree_heures\ndescription\nmontant_franchise"]:::entite
+
+    E_PIE["PIECE\n──────────\n[ID] id_piece\nreference_fournisseur\nlibelle\nprix_unitaire\nquantite_stock"]:::entite
+
+    E_FAC["FACTURE\n──────────\n[ID] id_facture\nnumero\nannee\nmois\ndate_emission\nstatut\ndate_paiement"]:::entite
+
+    A_APP(["APPARTENIR"]):::assoc
+    A_REP(["REPRESENTER"]):::assoc
+    A_SUP(["SUPERVISER"]):::assoc
+    A_CAT(["CATEGORISER"]):::assoc
+    A_TAR(["APPLIQUER"]):::assoc
+    A_CMAT(["CONCERNER"]):::assoc
+    A_DEM(["DEMANDER"]):::assoc
+    A_CONC(["CONCRETISER"]):::assoc
+    A_UMAT(["UTILISER"]):::assoc
+    A_REM(["REMPLIR"]):::assoc
+    A_COND(["CONDUIRE"]):::assoc
+    A_FBON(["FACTURER"]):::assoc
+    A_ADR(["ADRESSER"]):::assoc
+    A_SUB(["SUBIR"]):::assoc
+    A_EFF(["EFFECTUER"]):::assoc
+    A_CAS(["PROVOQUER_CASSE"]):::assoc
+    A_FRA(["IMPUTER_FRANCHISE"]):::assoc
+    A_CONS(["CONSOMMER\n──────────\nquantite_utilisee\nprix_unitaire_applique"]):::assoc
+
+    E_EXP ---|"1,n"| A_APP ---|"1,1"| E_AGR
+    E_EXP ---|"1,1"| A_REP ---|"0,1"| E_AGR
+
+    E_AGR ---|"0,n"| A_SUP ---|"1,1"| E_MAT
+    E_CAT ---|"0,n"| A_CAT ---|"1,1"| E_MAT
+    E_CAT ---|"0,n"| A_TAR ---|"1,1"| E_TAR
+
+    E_MAT --- H_XT
+    H_XT --> E_AUT
+    H_XT --> E_OUT
+
+    E_MAT ---|"0,n"| A_CMAT ---|"1,1"| E_RES
+    E_AGR ---|"0,n"| A_DEM ---|"1,1"| E_RES
+
+    E_RES ---|"0,n"| A_CONC ---|"0,1"| E_BON
+    E_MAT ---|"0,n"| A_UMAT ---|"1,1"| E_BON
+    E_AGR ---|"0,n"| A_REM ---|"1,1"| E_BON
+    E_SAL ---|"0,n"| A_COND ---|"0,1"| E_BON
+
+    E_FAC ---|"0,n"| A_FBON ---|"0,1"| E_BON
+    E_EXP ---|"0,n"| A_ADR ---|"1,1"| E_FAC
+
+    E_MAT ---|"0,n"| A_SUB ---|"1,1"| E_INT
+    E_SAL ---|"0,n"| A_EFF ---|"1,1"| E_INT
+    E_BON ---|"0,n"| A_CAS ---|"0,1"| E_INT
+    E_FAC ---|"0,n"| A_FRA ---|"0,1"| E_INT
+
+    E_INT ---|"0,n"| A_CONS ---|"0,n"| E_PIE

@@ -1,0 +1,209 @@
+classDiagram
+    direction TB
+
+    class Exploitation {
+        -siret : String
+        -raisonSociale : String
+        -formeJuridique : FormeJuridique
+        -adresse : String
+        -dateAdhesion : LocalDate
+        -nbPartsSociales : int
+        +ajouterMembre(agriculteur : Agriculteur) void
+        +definirRepresentant(agriculteur : Agriculteur) void
+    }
+
+    class Agriculteur {
+        -nom : String
+        -prenom : String
+        -telephone : String
+        -email : String
+    }
+
+    class Materiel {
+        <<abstract>>
+        -numeroInventaire : String
+        -designation : String
+        -marque : String
+        -modele : String
+        -dateAchat : LocalDate
+        -prixAchat : BigDecimal
+        -etat : EtatMateriel
+        +coutEntretien(annee : int) BigDecimal
+    }
+
+    class Automoteur {
+        -puissanceCh : int
+        -compteurHoraire : BigDecimal
+        -immatriculation : String
+    }
+
+    class OutilAttele {
+        -largeurTravail : BigDecimal
+        -puissanceMinTracteur : int
+    }
+
+    class Categorie {
+        -libelle : String
+        -uniteFacturation : UniteFacturation
+        -avecChauffeurPossible : boolean
+        +tarifPourAnnee(annee : int) BigDecimal
+    }
+
+    class Tarif {
+        -annee : int
+        -tarifHT : BigDecimal
+    }
+
+    class Reservation {
+        -numero : String
+        -dateDebut : LocalDateTime
+        -dateFin : LocalDateTime
+        -dateDemande : LocalDateTime
+        -statut : StatutReservation
+        +chevauche(autre : Reservation) boolean
+        +confirmer() void
+        +annuler() void
+    }
+
+    class BonDeTravail {
+        -numero : String
+        -dateUtilisation : LocalDate
+        -quantiteRealisee : BigDecimal
+        -commune : String
+        -observations : String
+        -compteurDepart : BigDecimal
+        -compteurRetour : BigDecimal
+        -heuresChauffeur : BigDecimal
+        -tauxHoraireChauffeur : BigDecimal
+        +getExploitation() Exploitation
+        +montantHT() BigDecimal
+    }
+
+    class Salarie {
+        -matricule : String
+        -nom : String
+        -prenom : String
+        -dateEmbauche : LocalDate
+        -poste : PosteSalarie
+        -tauxHoraireFacturation : BigDecimal
+    }
+
+    class Intervention {
+        -numero : String
+        -dateIntervention : LocalDate
+        -type : TypeIntervention
+        -dureeHeures : BigDecimal
+        -description : String
+        -montantFranchise : BigDecimal
+        +ajouterPiece(piece : Piece, quantite : int) void
+        +coutPieces() BigDecimal
+    }
+
+    class Piece {
+        -referenceFournisseur : String
+        -libelle : String
+        -prixUnitaire : BigDecimal
+        -quantiteStock : int
+    }
+
+    class UtilisationPiece {
+        <<association>>
+        -quantiteUtilisee : int
+        -prixUnitaireApplique : BigDecimal
+        +cout() BigDecimal
+    }
+
+    class Facture {
+        -numero : String
+        -annee : int
+        -mois : int
+        -dateEmission : LocalDate
+        -statut : StatutFacture
+        -datePaiement : LocalDate
+        +dateEcheance() LocalDate
+        +ajouterBon(bon : BonDeTravail) void
+        +ajouterFranchise(intervention : Intervention) void
+        +totalHT() BigDecimal
+        +totalTTC() BigDecimal
+    }
+
+    class FormeJuridique {
+        <<enumeration>>
+        INDIVIDUELLE
+        GAEC
+        EARL
+        SCEA
+    }
+
+    class EtatMateriel {
+        <<enumeration>>
+        DISPONIBLE
+        EN_PANNE
+        EN_REVISION
+        REFORME
+    }
+
+    class UniteFacturation {
+        <<enumeration>>
+        HEURE
+        HECTARE
+        JOUR
+    }
+
+    class StatutReservation {
+        <<enumeration>>
+        DEMANDEE
+        CONFIRMEE
+        ANNULEE
+    }
+
+    class PosteSalarie {
+        <<enumeration>>
+        CHAUFFEUR_MECANICIEN
+        MECANICIEN_ATELIER
+    }
+
+    class TypeIntervention {
+        <<enumeration>>
+        ENTRETIEN_PREVENTIF
+        REPARATION_PANNE
+        REPARATION_CASSE
+    }
+
+    class StatutFacture {
+        <<enumeration>>
+        EMISE
+        PAYEE
+        EN_RETARD
+    }
+
+    Materiel <|-- Automoteur
+    Materiel <|-- OutilAttele
+
+    Exploitation "1" -- "1..*" Agriculteur : +exploitation / +membres
+    Exploitation "0..1" --> "1" Agriculteur : +representant
+
+    Materiel "0..*" --> "1" Agriculteur : +responsable
+    Materiel "0..*" --> "1" Categorie : +categorie
+    Categorie "1" *-- "0..*" Tarif : +categorie / +tarifs
+
+    Reservation "0..*" --> "1" Materiel : +materiel
+    Reservation "0..*" --> "1" Agriculteur : +demandeur
+    Reservation "0..1" -- "0..*" BonDeTravail : +reservation / +bons
+
+    BonDeTravail "0..*" --> "1" Materiel : +materiel
+    BonDeTravail "0..*" --> "1" Agriculteur : +utilisateur
+    BonDeTravail "0..*" --> "0..1" Salarie : +chauffeur
+
+    Materiel "1" -- "0..*" Intervention : +materiel / +interventions
+    Intervention "0..*" --> "1" Salarie : +mecanicien
+    Intervention "0..*" --> "0..1" BonDeTravail : +bonOrigine
+    Intervention "1" *-- "0..*" UtilisationPiece : +intervention / +consommations
+    UtilisationPiece "0..*" --> "1" Piece : +piece
+
+    Facture "0..*" --> "1" Exploitation : +exploitation
+    Facture "0..1" -- "0..*" BonDeTravail : +facture / +bons
+    Facture "0..1" -- "0..*" Intervention : +facture / +franchises
+
+    note for UtilisationPiece "Classe d association entre Intervention et Piece : quantite et prix fige"
+    note for BonDeTravail "Exploitation facturee = exploitation de l utilisateur (derivee)"
