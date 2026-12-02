@@ -1,2 +1,21 @@
 .resources
 .DS_Store
+
+# Environnement et secrets locaux
+.env
+.env.*
+!.env.example
+application-local.properties
+
+# Maven
+target/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+AGENTS.md
