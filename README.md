@@ -1,0 +1,80 @@
+# AgriPartage — CUMA du Haut-Limousin
+
+Application de gestion pour la **CUMA du Haut-Limousin** (Saint-Yrieix-la-Perche), réalisée dans le cadre du BTS SIO SLAM 2 (Lycée Suzanne Valadon, Limoges) pour **Limousin Numérique Services (LNS)**.
+
+Le projet remplace les outils papier et tableurs existants par une gestion centralisée des adhérents, du matériel, des réservations, des bons de travail, de l'atelier et de la facturation mensuelle.
+
+- **Auteurs** : `@jordantoulain` · `@bastien-borie`
+- **Dépôt** : [github.com/jordantoulain/agripartage](https://github.com/jordantoulain/agripartage)
+
+---
+
+## Prérequis
+
+- **Java** : JDK 21
+- **Maven** : 3.9+
+- **Base de données** : H2 en mémoire (tests) / PostgreSQL (cible production)
+- **Git**
+
+---
+
+## Compilation et tests
+
+> [!NOTE]
+> Le dépôt contient actuellement la phase d'analyse des données (`docs/analyse/`) et la configuration de sécurisation de la forge. La couche modèle Java/JPA (Partie 3) sera ajoutée dans les prochains lots.
+
+Une fois le projet Maven initialisé à la racine (`pom.xml`), exécuter :
+
+```bash
+# Compilation, vérification et exécution des tests (JUnit 5 / @DataJpaTest)
+mvn -B verify
+```
+
+Pour lancer uniquement les tests unitaires :
+
+```bash
+mvn test
+```
+
+---
+
+## Modèle de données
+
+L'analyse complète des données est disponible dans le dossier [`docs/analyse/`](docs/analyse/) :
+
+- **Diagramme de classes UML** *(livrable officiel)* : [modele-uml.md](docs/analyse/modele-uml.md) · [modele-uml.mmd](docs/analyse/modele-uml.mmd)
+- **Modèle Merise (MCD / MLD)** *(complément)* : [modele-mcd.md](docs/analyse/modele-mcd.md) · [modele-mcd.mmd](docs/analyse/modele-mcd.mmd)
+- **Dictionnaire des données** : [dictionnaire-donnees.md](docs/analyse/dictionnaire-donnees.md)
+- **Règles de gestion (`RG1`–`RG28`)** : [regles-gestion.md](docs/analyse/regles-gestion.md)
+- **Justification des points délicats** : [justification-points-delicats.md](docs/analyse/justification-points-delicats.md)
+- **Contrôle sur les données réelles** : [controle-donnees-reelles.md](docs/analyse/controle-donnees-reelles.md)
+
+### Synthèse des choix de modélisation et stratégie d'héritage JPA
+
+Le modèle s'articule autour de **11 classes métier** (`Exploitation`, `Agriculteur`, hiérarchie `Materiel`, `Categorie`, `Tarif`, `Reservation`, `BonDeTravail`, `Salarie`, `Intervention`, `Piece`, `Facture`), complétées par la classe d'association `UtilisationPiece` et 7 énumérations.
+
+Pour l'héritage `Materiel` (classe abstraite) → `Automoteur` / `OutilAttele`, la stratégie retenue pour JPA est **`@Inheritance(strategy = InheritanceType.JOINED)`** :
+- aucune colonne `NULL` artificielle pour les attributs spécifiques à une famille ;
+- contraintes `NOT NULL` respectées sur les champs propres à chaque sous-classe (`puissance_ch`, `compteur_horaire`, `largeur_travail`, `puissance_min_tracteur`) ;
+- requêtes polymorphiques propres sur `Materiel` via jointure sur `id_materiel`.
+
+---
+
+## Structure du dépôt
+
+```text
+agripartage/
+├── .github/
+│   ├── CODEOWNERS          # Propriété du modèle (src/main/java/**/model/)
+│   └── dependabot.yml      # Surveillance hebdomadaire Maven et GitHub Actions
+├── docs/
+│   └── analyse/            # Dictionnaire, règles de gestion, UML, MCD/MLD, justifications, anomalies
+├── README.md
+└── SECURITY.md             # Procédure de signalement privé des vulnérabilités
+```
+
+---
+
+## Sécurité
+
+Pour signaler une faille de sécurité, consultez [SECURITY.md](SECURITY.md). Aucun identifiant ni secret ne doit être commité dans le dépôt.

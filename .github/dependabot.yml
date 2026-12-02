@@ -1,0 +1,12 @@
+# Configuration Dependabot (Partie 2.3 — Sécurité des dépendances)
+version: 2
+updates:
+  - package-ecosystem: "maven"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
