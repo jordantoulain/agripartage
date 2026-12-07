@@ -2,6 +2,6 @@ package fr.agripartage.api.model.enums;
 
 public enum StatutReservation {
     DEMANDEE,
-    COMFIRMEE,
+    CONFIRMEE,
     ANNULEE
 }

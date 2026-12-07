@@ -1,7 +1,7 @@
 package fr.agripartage.api.model.enums;
 
 public enum EtatMateriel {
-    DISPONNIBLE,
+    DISPONIBLE,
     EN_PANNE,
     EN_REVISION,
     REFORME
