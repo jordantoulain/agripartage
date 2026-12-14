@@ -14,7 +14,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Endpoints REST pour la gestion du parc matériel (automoteurs et outils attelés) (RG4-RG7).
@@ -54,6 +56,21 @@ public class MaterielController {
     @Operation(summary = "Consulter un matériel par son identifiant")
     public MaterielResponse consulter(@PathVariable Long id) {
         return materielService.trouverMateriel(id);
+    }
+
+    /**
+     * Calcule le coût d'entretien annuel en pièces d'un matériel pour une année donnée.
+     *
+     * @param id    identifiant du matériel
+     * @param annee année civile
+     * @return coût total des pièces consommées sur l'année
+     */
+    @GetMapping("/{id}/cout-entretien")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SALARIE', 'AGRICULTEUR')")
+    @Operation(summary = "Calculer le coût d'entretien annuel en pièces d'un matériel")
+    public Map<String, Object> coutEntretien(@PathVariable Long id, @RequestParam int annee) {
+        BigDecimal cout = materielService.calculerCoutEntretien(id, annee);
+        return Map.of("materielId", id, "annee", annee, "coutEntretien", cout);
     }
 
     /**

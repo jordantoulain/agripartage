@@ -72,4 +72,12 @@ public interface BonDeTravailRepository extends JpaRepository<BonDeTravail, Long
      * @return bons du matériel triés par date décroissante
      */
     List<BonDeTravail> findByMaterielIdOrderByDateUtilisationDesc(Long materielId);
+
+    /**
+     * Vérifie si un salarié est référencé comme chauffeur d'au moins un bon de travail.
+     *
+     * @param chauffeurId identifiant du salarié
+     * @return vrai si au moins un bon référence ce chauffeur
+     */
+    boolean existsByChauffeurId(Long chauffeurId);
 }

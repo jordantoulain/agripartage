@@ -296,6 +296,18 @@ public class MaterielService {
         return MaterielResponse.from(chargerMateriel(id));
     }
 
+    /**
+     * Calcule le coût annuel d'entretien en pièces détachées d'un matériel.
+     *
+     * @param id    identifiant du matériel
+     * @param annee année civile
+     * @return coût total des pièces consommées sur l'année
+     */
+    @Transactional(readOnly = true)
+    public java.math.BigDecimal calculerCoutEntretien(Long id, int annee) {
+        return chargerMateriel(id).coutEntretien(annee);
+    }
+
     private void verifierNumeroInventaireLibre(String numeroInventaire, Long idExclu) {
         boolean existe = (idExclu == null)
                 ? materielRepository.existsByNumeroInventaire(numeroInventaire)

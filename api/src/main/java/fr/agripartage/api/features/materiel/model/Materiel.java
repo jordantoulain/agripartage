@@ -1,11 +1,16 @@
 package fr.agripartage.api.features.materiel.model;
 
 import fr.agripartage.api.features.adherents.model.Agriculteur;
+import fr.agripartage.api.features.atelier.model.Intervention;
 import fr.agripartage.api.model.enums.EtatMateriel;
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 /**
  * Classe abstraite commune à tous les matériels de la CUMA (stratégie JOINED, RG4, RG7, RG8).
@@ -48,6 +53,9 @@ public abstract class Materiel {
     @ManyToOne(optional = false)
     @JoinColumn(name = "id_responsable", nullable = false)
     private Agriculteur responsable;
+
+    @OneToMany(mappedBy = "materiel")
+    private List<Intervention> interventions = new ArrayList<>();
 
     protected Materiel() {
         // Constructeur requis par JPA
@@ -124,6 +132,44 @@ public abstract class Materiel {
             throw new IllegalArgumentException("Le nouvel état ne peut pas être nul.");
         }
         this.etat = nouvelEtat;
+    }
+
+    /**
+     * Enregistre une intervention dans la liste du matériel (synchronisation bidirectionnelle).
+     *
+     * @param intervention intervention réalisée sur ce matériel
+     */
+    public void enregistrerIntervention(Intervention intervention) {
+        if (intervention != null && !interventions.contains(intervention)) {
+            interventions.add(intervention);
+        }
+    }
+
+    /**
+     * Retire une intervention de la liste du matériel lors d'une réaffectation.
+     *
+     * @param intervention intervention à dissocier
+     */
+    public void retirerIntervention(Intervention intervention) {
+        interventions.remove(intervention);
+    }
+
+    /**
+     * Calcule le coût annuel d'entretien en pièces détachées pour une année civile donnée (tableau 3.3).
+     *
+     * @param annee année civile recherchée
+     * @return somme du coût des pièces de toutes les interventions de l'année
+     */
+    public BigDecimal coutEntretien(int annee) {
+        return interventions.stream()
+                .filter(i -> i.getDateIntervention().getYear() == annee)
+                .map(Intervention::coutPieces)
+                .reduce(BigDecimal.ZERO, BigDecimal::add)
+                .setScale(2, RoundingMode.HALF_UP);
+    }
+
+    public List<Intervention> getInterventions() {
+        return Collections.unmodifiableList(interventions);
     }
 
     private void validerAttributsCommuns(

@@ -10,7 +10,7 @@ Documentation technique de la feature `features/materiel/` (issue **#16**).
 - **RG7** : Chaque `Materiel` est rattaché à un `Agriculteur` `responsable` bénévole (`@ManyToOne(optional = false)`).
 - **RG8–RG10** : Chaque `Materiel` appartient à une `Categorie` (`libelle` unique, `uniteFacturation`, `avecChauffeurPossible`). Les tarifs annuels votés sont historisés dans `Tarif` avec unicité sur `(id_categorie, annee)` et consultation via `Categorie.tarifPourAnnee(int annee)`.
 
-> **Note (`coutEntretien`)** : La méthode `Materiel.coutEntretien(int annee)` dépend des entités `Intervention` et `UtilisationPiece` prévues dans l'issue **#19 (`atelier`)** et sera ajoutée avec celle-ci.
+- **Coût d'entretien (`Materiel.coutEntretien(int annee)`)** : somme le coût des pièces consommées sur toutes les `Intervention` réalisées sur le matériel durant l'année civile.
 
 ## Choix JPA : `@Inheritance(strategy = InheritanceType.JOINED)`
 
@@ -42,6 +42,7 @@ Tous les endpoints nécessitent une authentification JWT valide.
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/materiels` | `ADMIN`, `SALARIE`, `AGRICULTEUR` | Lister le parc matériel (filtre optionnel `?etat=`) |
 | `GET` | `/api/materiels/{id}` | `ADMIN`, `SALARIE`, `AGRICULTEUR` | Consulter un matériel par identifiant |
+| `GET` | `/api/materiels/{id}/cout-entretien?annee=` | `ADMIN`, `SALARIE`, `AGRICULTEUR` | Calculer le coût d'entretien annuel en pièces d'un matériel |
 | `POST` | `/api/materiels/automoteurs` | `ADMIN` | Enregistrer un automoteur (`201 Created`) |
 | `POST` | `/api/materiels/outils-atteles` | `ADMIN` | Enregistrer un outil attelé (`201 Created`) |
 | `PUT` | `/api/materiels/automoteurs/{id}` | `ADMIN` | Modifier un automoteur |
