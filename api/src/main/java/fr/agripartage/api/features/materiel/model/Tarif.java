@@ -36,15 +36,24 @@ public class Tarif {
         if (annee < 2000 || annee > 2100) {
             throw new IllegalArgumentException("Année de tarif invalide : " + annee);
         }
-        if (tarifHT == null || tarifHT.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new IllegalArgumentException("Le tarif HT doit être strictement positif.");
-        }
+        validerTarifHT(tarifHT);
         if (categorie == null) {
             throw new IllegalArgumentException("La catégorie est obligatoire.");
         }
         this.annee = annee;
         this.tarifHT = tarifHT;
         this.categorie = categorie;
+    }
+
+    void mettreAJourTarifHT(BigDecimal tarifHT) {
+        validerTarifHT(tarifHT);
+        this.tarifHT = tarifHT;
+    }
+
+    private void validerTarifHT(BigDecimal tarifHT) {
+        if (tarifHT == null || tarifHT.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Le tarif HT doit être strictement positif.");
+        }
     }
 
     public Long getId() {

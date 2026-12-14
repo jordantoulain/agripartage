@@ -98,6 +98,20 @@ public class MaterielService {
     }
 
     /**
+     * Met à jour ou crée le tarif annuel d'une catégorie pour une année donnée (RG9).
+     *
+     * @param categorieId identifiant de la catégorie
+     * @param annee       année civile d'application
+     * @param req         nouveau montant HT
+     * @return catégorie mise à jour
+     */
+    public CategorieResponse definirTarif(Long categorieId, int annee, TarifMontantRequest req) {
+        Categorie categorie = chargerCategorie(categorieId);
+        categorie.definirTarif(annee, req.tarifHT());
+        return CategorieResponse.from(categorieRepository.save(categorie));
+    }
+
+    /**
      * Retourne le tarif HT applicable pour une catégorie et une année données (RG9).
      *
      * @param categorieId identifiant de la catégorie

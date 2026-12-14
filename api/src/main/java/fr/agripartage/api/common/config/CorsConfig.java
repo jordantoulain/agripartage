@@ -17,7 +17,7 @@ public class CorsConfig {
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource(
-            @Value("${app.cors.allowed-origins:http://localhost:3000}") List<String> allowedOrigins
+            @Value("${app.cors.allowed-origins:http://localhost:3000,http://localhost:3001}") List<String> allowedOrigins
     ) {
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowedOrigins(allowedOrigins);

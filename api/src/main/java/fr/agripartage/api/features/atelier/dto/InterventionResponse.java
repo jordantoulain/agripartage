@@ -24,6 +24,7 @@ import java.util.List;
  * @param montantFranchise         montant HT de la franchise (si casse)
  * @param coutPieces               coût total des pièces consommées
  * @param consommations            liste des pièces consommées
+ * @param factureId                identifiant de la facture associée (null si non facturée)
  */
 public record InterventionResponse(
         Long id,
@@ -39,7 +40,8 @@ public record InterventionResponse(
         Long bonOrigineId,
         BigDecimal montantFranchise,
         BigDecimal coutPieces,
-        List<ConsommationPieceResponse> consommations
+        List<ConsommationPieceResponse> consommations,
+        Long factureId
 ) {
 
     /**
@@ -63,7 +65,8 @@ public record InterventionResponse(
                 i.getBonOrigine() != null ? i.getBonOrigine().getId() : null,
                 i.getMontantFranchise(),
                 i.coutPieces(),
-                i.getConsommations().stream().map(ConsommationPieceResponse::from).toList()
+                i.getConsommations().stream().map(ConsommationPieceResponse::from).toList(),
+                i.getFacture() != null ? i.getFacture().getId() : null
         );
     }
 }

@@ -2,6 +2,7 @@ package fr.agripartage.api.features.materiel.controller;
 
 import fr.agripartage.api.features.materiel.dto.CategorieRequest;
 import fr.agripartage.api.features.materiel.dto.CategorieResponse;
+import fr.agripartage.api.features.materiel.dto.TarifMontantRequest;
 import fr.agripartage.api.features.materiel.dto.TarifRequest;
 import fr.agripartage.api.features.materiel.dto.TarifResponse;
 import fr.agripartage.api.features.materiel.service.MaterielService;
@@ -124,5 +125,24 @@ public class CategorieController {
             @Valid @RequestBody TarifRequest request
     ) {
         return ResponseEntity.status(HttpStatus.CREATED).body(materielService.ajouterTarif(id, request));
+    }
+
+    /**
+     * Met à jour (ou crée) le tarif annuel voté d'une catégorie pour une année donnée (rôle ADMIN requis).
+     *
+     * @param id      identifiant de la catégorie
+     * @param annee   année civile d'application (2000–2100)
+     * @param request nouveau montant HT
+     * @return catégorie mise à jour
+     */
+    @PutMapping("/{id}/tarifs/{annee}")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Modifier le tarif annuel d'une catégorie")
+    public CategorieResponse modifierTarif(
+            @PathVariable Long id,
+            @PathVariable int annee,
+            @Valid @RequestBody TarifMontantRequest request
+    ) {
+        return materielService.definirTarif(id, annee, request);
     }
 }

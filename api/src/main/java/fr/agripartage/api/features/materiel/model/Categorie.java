@@ -82,6 +82,27 @@ public class Categorie {
     }
 
     /**
+     * Met à jour le tarif HT d'une année existante ou le crée s'il n'existe pas encore (RG9).
+     *
+     * @param annee   année civile d'application
+     * @param tarifHT montant unitaire hors taxes strictement positif
+     * @return le tarif mis à jour ou créé
+     */
+    public Tarif definirTarif(int annee, BigDecimal tarifHT) {
+        if (annee < 2000 || annee > 2100) {
+            throw new IllegalArgumentException("Année de tarif invalide : " + annee);
+        }
+        return tarifs.stream()
+                .filter(t -> t.getAnnee() == annee)
+                .findFirst()
+                .map(t -> {
+                    t.mettreAJourTarifHT(tarifHT);
+                    return t;
+                })
+                .orElseGet(() -> ajouterTarif(annee, tarifHT));
+    }
+
+    /**
      * Retourne le tarif HT applicable pour une année civile donnée (RG9, RG28).
      *
      * @param annee année civile recherchée

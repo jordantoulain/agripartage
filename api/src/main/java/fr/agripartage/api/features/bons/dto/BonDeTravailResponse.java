@@ -27,6 +27,7 @@ import java.time.LocalDate;
  * @param reservationId             identifiant de la réservation d'origine (le cas échéant)
  * @param chauffeurId               identifiant du chauffeur salarié (le cas échéant)
  * @param chauffeurNomComplet       prénom et nom du chauffeur salarié (le cas échéant)
+ * @param factureId                 identifiant de la facture associée (null si non encore facturé)
  */
 public record BonDeTravailResponse(
         Long id,
@@ -47,7 +48,8 @@ public record BonDeTravailResponse(
         String exploitationRaisonSociale,
         Long reservationId,
         Long chauffeurId,
-        String chauffeurNomComplet
+        String chauffeurNomComplet,
+        Long factureId
 ) {
 
     /**
@@ -79,7 +81,8 @@ public record BonDeTravailResponse(
                 b.getExploitation().getRaisonSociale(),
                 b.getReservation() != null ? b.getReservation().getId() : null,
                 b.getChauffeur() != null ? b.getChauffeur().getId() : null,
-                chauffeurNom
+                chauffeurNom,
+                b.getFacture() != null ? b.getFacture().getId() : null
         );
     }
 }
