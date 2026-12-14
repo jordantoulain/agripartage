@@ -24,7 +24,7 @@ import {
   getMaterielCoutEntretien,
   getTarifPourAnnee,
 } from "@/lib/cuma";
-import type { EtatMateriel, Materiel } from "@/types/domain";
+import type { EtatMateriel, Materiel, UniteFacturation } from "@/types/domain";
 
 function etatTone(etat: EtatMateriel): Tone {
   if (etat === "DISPONIBLE") return "success";
@@ -44,6 +44,7 @@ export default function MaterielPage() {
     updateMaterielEtat,
     createMateriel,
     updateTarif,
+    createCategorie,
   } = useCuma();
 
   const canEditEtat =
@@ -80,6 +81,12 @@ export default function MaterielPage() {
   const [immatriculation, setImmatriculation] = useState("");
   const [largeurTravail, setLargeurTravail] = useState("3.00");
   const [puissanceMinTracteur, setPuissanceMinTracteur] = useState("110");
+
+  const [catDrawerOpen, setCatDrawerOpen] = useState(false);
+  const [catLibelle, setCatLibelle] = useState("");
+  const [catUnite, setCatUnite] = useState<UniteFacturation>("HEURE");
+  const [catChauffeur, setCatChauffeur] = useState(true);
+  const [catTarif2026, setCatTarif2026] = useState("");
 
   const activeCategorieId = categories.some((c) => c.id === categorieId)
     ? categorieId
@@ -160,6 +167,24 @@ export default function MaterielPage() {
     }
   };
 
+  const handleCreateCategorie = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const tarif = catTarif2026 ? Number.parseFloat(catTarif2026) : undefined;
+    const res = await createCategorie({
+      libelle: catLibelle,
+      uniteFacturation: catUnite,
+      avecChauffeurPossible: catChauffeur,
+      anneeTarif: 2026,
+      tarifHT: tarif && !Number.isNaN(tarif) ? tarif : undefined,
+    });
+    setFeedback(res);
+    if (res.ok) {
+      setCatDrawerOpen(false);
+      setCatLibelle("");
+      setCatTarif2026("");
+    }
+  };
+
   return (
     <AppShell>
       <div className="space-y-6">
@@ -196,6 +221,12 @@ export default function MaterielPage() {
                 <FlatButton onClick={() => setCreateOpen(true)}>
                   <Plus className="h-4 w-4" strokeWidth={1.75} />
                   <span>Nouveau matériel</span>
+                </FlatButton>
+              )}
+              {tab === "tarifs" && canEditTarif && (
+                <FlatButton onClick={() => setCatDrawerOpen(true)}>
+                  <Plus className="h-4 w-4" strokeWidth={1.75} />
+                  <span>Nouvelle catégorie</span>
                 </FlatButton>
               )}
             </div>
@@ -728,6 +759,33 @@ export default function MaterielPage() {
               </div>
             )}
 
+            {(categories.length === 0 || agriculteurs.length === 0) && (
+              <div className="bg-[#f4ebd4] px-3.5 py-2.5 text-xs text-[#7a4b00]">
+                {categories.length === 0 && (
+                  <div className="flex items-center justify-between gap-2">
+                    <span>Aucune catégorie disponible.</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCreateOpen(false);
+                        setTab("tarifs");
+                        setCatDrawerOpen(true);
+                      }}
+                      className="cursor-pointer font-medium underline"
+                    >
+                      Créer une catégorie
+                    </button>
+                  </div>
+                )}
+                {agriculteurs.length === 0 && (
+                  <div>
+                    Aucun agriculteur disponible (créez d&apos;abord une
+                    exploitation dans Adhérents).
+                  </div>
+                )}
+              </div>
+            )}
+
             <div className="flex justify-end gap-2 pt-2">
               <FlatButton
                 type="button"
@@ -742,6 +800,65 @@ export default function MaterielPage() {
               >
                 Créer le matériel
               </FlatButton>
+            </div>
+          </form>
+        </DrawerPanel>
+
+        {/* Drawer créer une catégorie */}
+        <DrawerPanel
+          open={catDrawerOpen}
+          title="Nouvelle catégorie de matériel"
+          subtitle="Définit l'unité de facturation commune et l'éligibilité chauffeur (RG8, RG9)."
+          onClose={() => setCatDrawerOpen(false)}
+        >
+          <form onSubmit={handleCreateCategorie} className="space-y-4">
+            <FlatInput
+              label="Libellé de la catégorie"
+              required
+              maxLength={100}
+              value={catLibelle}
+              onChange={(e) => setCatLibelle(e.target.value)}
+              placeholder="ex. Tracteur forte puissance"
+            />
+            <div className="grid grid-cols-2 gap-3">
+              <FlatSelect
+                label="Unité de facturation"
+                value={catUnite}
+                onChange={(e) =>
+                  setCatUnite(e.target.value as UniteFacturation)
+                }
+              >
+                <option value="HEURE">Heure</option>
+                <option value="HECTARE">Hectare</option>
+                <option value="JOUR">Jour</option>
+              </FlatSelect>
+              <FlatSelect
+                label="Chauffeur CUMA possible"
+                value={catChauffeur ? "OUI" : "NON"}
+                onChange={(e) => setCatChauffeur(e.target.value === "OUI")}
+              >
+                <option value="OUI">Oui</option>
+                <option value="NON">Non (sans chauffeur)</option>
+              </FlatSelect>
+            </div>
+            <FlatInput
+              label="Tarif 2026 HT (€) — facultatif"
+              type="number"
+              step="0.01"
+              min="0.01"
+              value={catTarif2026}
+              onChange={(e) => setCatTarif2026(e.target.value)}
+              placeholder="ex. 28.00"
+            />
+            <div className="flex justify-end gap-2 pt-2">
+              <FlatButton
+                type="button"
+                variant="secondary"
+                onClick={() => setCatDrawerOpen(false)}
+              >
+                Annuler
+              </FlatButton>
+              <FlatButton type="submit">Créer la catégorie</FlatButton>
             </div>
           </form>
         </DrawerPanel>
