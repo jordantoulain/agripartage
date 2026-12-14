@@ -1,6 +1,7 @@
 package fr.agripartage.api.features.atelier.model;
 
 import fr.agripartage.api.features.bons.model.BonDeTravail;
+import fr.agripartage.api.features.facturation.model.Facture;
 import fr.agripartage.api.features.materiel.model.Materiel;
 import fr.agripartage.api.model.enums.TypeIntervention;
 import jakarta.persistence.*;
@@ -54,6 +55,10 @@ public class Intervention {
     @ManyToOne
     @JoinColumn(name = "id_bon_origine")
     private BonDeTravail bonOrigine;
+
+    @ManyToOne
+    @JoinColumn(name = "id_facture")
+    private Facture facture;
 
     @OneToMany(mappedBy = "intervention", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<UtilisationPiece> consommations = new ArrayList<>();
@@ -248,6 +253,14 @@ public class Intervention {
 
     public BonDeTravail getBonOrigine() {
         return bonOrigine;
+    }
+
+    public Facture getFacture() {
+        return facture;
+    }
+
+    public void setFacture(Facture facture) {
+        this.facture = facture;
     }
 
     public List<UtilisationPiece> getConsommations() {

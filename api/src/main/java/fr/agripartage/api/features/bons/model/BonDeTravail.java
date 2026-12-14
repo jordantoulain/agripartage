@@ -3,6 +3,7 @@ package fr.agripartage.api.features.bons.model;
 import fr.agripartage.api.features.adherents.model.Agriculteur;
 import fr.agripartage.api.features.adherents.model.Exploitation;
 import fr.agripartage.api.features.atelier.model.Salarie;
+import fr.agripartage.api.features.facturation.model.Facture;
 import fr.agripartage.api.features.materiel.model.Automoteur;
 import fr.agripartage.api.features.materiel.model.Materiel;
 import fr.agripartage.api.features.reservations.model.Reservation;
@@ -67,6 +68,10 @@ public class BonDeTravail {
     @ManyToOne
     @JoinColumn(name = "id_chauffeur")
     private Salarie chauffeur;
+
+    @ManyToOne
+    @JoinColumn(name = "id_facture")
+    private Facture facture;
 
     protected BonDeTravail() {
         // Constructeur requis par JPA
@@ -314,5 +319,13 @@ public class BonDeTravail {
 
     public Salarie getChauffeur() {
         return chauffeur;
+    }
+
+    public Facture getFacture() {
+        return facture;
+    }
+
+    public void setFacture(Facture facture) {
+        this.facture = facture;
     }
 }

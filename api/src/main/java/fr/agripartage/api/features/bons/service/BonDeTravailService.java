@@ -108,6 +108,9 @@ public class BonDeTravailService {
      */
     public void supprimer(Long id) {
         BonDeTravail bon = chargerBon(id);
+        if (bon.getFacture() != null) {
+            throw new IllegalStateException("Impossible de supprimer un bon de travail déjà facturé.");
+        }
         bonRepository.delete(bon);
     }
 
