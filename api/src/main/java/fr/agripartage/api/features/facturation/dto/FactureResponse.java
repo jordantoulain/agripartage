@@ -1,11 +1,14 @@
 package fr.agripartage.api.features.facturation.dto;
 
 import fr.agripartage.api.features.adherents.model.Agriculteur;
+import fr.agripartage.api.features.atelier.model.Intervention;
+import fr.agripartage.api.features.bons.model.BonDeTravail;
 import fr.agripartage.api.features.facturation.model.Facture;
 import fr.agripartage.api.model.enums.StatutFacture;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 
 /**
  * Représentation API d'une facture mensuelle et de ses totaux calculés (RG24-RG28).
@@ -26,6 +29,8 @@ import java.time.LocalDate;
  * @param totalTTC                  total TTC arrondi au centime
  * @param nombreBons                nombre de bons rattachés
  * @param nombreFranchises          nombre de franchises de casse rattachées
+ * @param bonIds                    identifiants des bons rattachés
+ * @param franchiseInterventionIds  identifiants des interventions de casse rattachées
  */
 public record FactureResponse(
         Long id,
@@ -43,7 +48,9 @@ public record FactureResponse(
         BigDecimal montantTVA,
         BigDecimal totalTTC,
         int nombreBons,
-        int nombreFranchises
+        int nombreFranchises,
+        List<Long> bonIds,
+        List<Long> franchiseInterventionIds
 ) {
 
     /**
@@ -71,7 +78,9 @@ public record FactureResponse(
                 f.montantTVA(),
                 f.totalTTC(),
                 f.getBons().size(),
-                f.getFranchises().size()
+                f.getFranchises().size(),
+                f.getBons().stream().map(BonDeTravail::getId).toList(),
+                f.getFranchises().stream().map(Intervention::getId).toList()
         );
     }
 }

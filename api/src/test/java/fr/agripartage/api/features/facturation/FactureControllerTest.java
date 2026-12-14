@@ -168,9 +168,19 @@ class FactureControllerTest {
                 .andExpect(jsonPath("$.montantTVA").value(620.90))
                 .andExpect(jsonPath("$.totalTTC").value(3725.40))
                 .andExpect(jsonPath("$.destinataireNomComplet").value("Jean Peyrat"))
+                .andExpect(jsonPath("$.bonIds.length()").value(2))
+                .andExpect(jsonPath("$.franchiseInterventionIds[0]").value(casseId))
                 .andReturn();
 
         long factureId = objectMapper.readTree(created.getResponse().getContentAsString()).get("id").asLong();
+
+        mockMvc.perform(get("/api/bons/{id}", bon0405Id))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.factureId").value(factureId));
+
+        mockMvc.perform(get("/api/interventions/{id}", casseId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.factureId").value(factureId));
 
         // RG24 : doublon sur même exploitation/mois refusé en 409 Conflict
         mockMvc.perform(post("/api/factures")

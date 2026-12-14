@@ -48,6 +48,11 @@ class CategorieControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isForbidden());
+
+        mockMvc.perform(put("/api/categories/{id}/tarifs/{annee}", 1L, 2026)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"tarifHT\": 140.00}"))
+                .andExpect(status().isForbidden());
     }
 
     @Test
@@ -63,6 +68,11 @@ class CategorieControllerTest {
         mockMvc.perform(post("/api/categories")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(put("/api/categories/{id}/tarifs/{annee}", 1L, 2026)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"tarifHT\": 140.00}"))
                 .andExpect(status().isForbidden());
     }
 
@@ -104,6 +114,16 @@ class CategorieControllerTest {
         mockMvc.perform(get("/api/categories/{id}/tarifs/{annee}", id, 2026))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.tarifHT").value(138.00));
+
+        mockMvc.perform(put("/api/categories/{id}/tarifs/{annee}", id, 2026)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"tarifHT\": 145.50}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.tarifs[0].tarifHT").value(145.50));
+
+        mockMvc.perform(get("/api/categories/{id}/tarifs/{annee}", id, 2026))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.tarifHT").value(145.50));
 
         mockMvc.perform(get("/api/categories/{id}/tarifs/{annee}", id, 2024))
                 .andExpect(status().isConflict());

@@ -20,11 +20,19 @@ Le projet remplace les outils papier et tableurs existants par une gestion centr
 
 ## Compilation et tests
 
-Le backend Spring Boot se trouve dans le dossier `api/` (le frontend sera ajouté ultérieurement dans `web/`).
+### Backend (`api/`)
 
 ```bash
 cd api
 mvn -B verify
+```
+
+Pour démarrer l'API avec PostgreSQL (Docker Compose) et le jeu de données de démonstration (`dev`) :
+
+```bash
+docker compose up -d
+cd api
+mvn spring-boot:run -Dspring-boot.run.profiles=dev
 ```
 
 Pour lancer uniquement les tests unitaires :
@@ -32,6 +40,16 @@ Pour lancer uniquement les tests unitaires :
 ```bash
 cd api
 mvn test
+```
+
+### Frontend (`web/`)
+
+Le frontend Next.js / Tailwind CSS se trouve dans le dossier `web/` et communique avec l'API Spring Boot via JWT (`NEXT_PUBLIC_API_URL`, par défaut `http://localhost:8080`).
+
+```bash
+cd web
+npm install
+npm run dev
 ```
 
 ---
@@ -69,6 +87,8 @@ agripartage/
 │       └── ci.yml          # CI Maven (mvn -B verify) sur PR vers main
 ├── api/                    # Application backend Java 21 / Spring Boot 3
 │   └── pom.xml
+├── web/                    # Application frontend Next.js / Tailwind CSS
+│   └── package.json
 ├── docs/
 │   └── analyse/            # Dictionnaire, règles de gestion, UML, MCD/MLD, justifications, anomalies
 ├── docker-compose.yml      # PostgreSQL + pgAdmin
