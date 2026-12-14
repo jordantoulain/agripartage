@@ -36,6 +36,19 @@ class AdherentTest {
     }
 
     @Test
+    void refuseRetraitDuRepresentantOuDernierMembre() {
+        Exploitation gaec = new Exploitation("81234567800019", "GAEC des Trois Chênes",
+                FormeJuridique.GAEC, "Saint-Yrieix", LocalDate.of(2020, 1, 15), 10);
+        Agriculteur jean = new Agriculteur("Peyrat", "Jean", "0600000001", "j.peyrat@cuma.fr", gaec);
+        Agriculteur luc = new Agriculteur("Peyrat", "Luc", "0600000002", "l.peyrat@cuma.fr", gaec);
+        gaec.definirRepresentant(jean);
+
+        assertThrows(IllegalStateException.class, () -> gaec.retirerMembre(jean));
+        gaec.retirerMembre(luc);
+        assertEquals(1, gaec.getMembres().size());
+    }
+
+    @Test
     void sauvegardeEtRelitExploitationEtMembresEnBaseH2() {
         Exploitation gaec = new Exploitation("81234567800019", "GAEC des Trois Chênes",
                 FormeJuridique.GAEC, "Saint-Yrieix", LocalDate.of(2020, 1, 15), 10);

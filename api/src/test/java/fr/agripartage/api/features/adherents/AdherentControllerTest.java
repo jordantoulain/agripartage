@@ -33,6 +33,42 @@ class AdherentControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "AGRICULTEUR")
+    void agriculteurPeutConsulterMaisPasCreerOuModifierExploitation() throws Exception {
+        mockMvc.perform(get("/api/exploitations"))
+                .andExpect(status().isOk());
+
+        String createExploitationJson = """
+                {
+                  "siret": "81234567800019",
+                  "raisonSociale": "GAEC des Trois Chênes",
+                  "formeJuridique": "GAEC",
+                  "adresse": "Saint-Yrieix-la-Perche",
+                  "dateAdhesion": "2020-01-15",
+                  "nbPartsSociales": 10,
+                  "representantInitial": {
+                    "nom": "Peyrat",
+                    "prenom": "Jean",
+                    "telephone": "0600000001",
+                    "email": "jean.peyrat.ro@cuma.fr"
+                  }
+                }
+                """;
+
+        mockMvc.perform(post("/api/exploitations")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(createExploitationJson))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "SALARIE")
+    void salarieNePeutPasSupprimerExploitation() throws Exception {
+        mockMvc.perform(delete("/api/exploitations/{id}", 1L))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     @WithMockUser(roles = "ADMIN")
     void cycleCompletExploitationMembresEtRepresentant() throws Exception {
         String createExploitationJson = """
@@ -62,6 +98,24 @@ class AdherentControllerTest {
 
         JsonNode createdNode = objectMapper.readTree(createResult.getResponse().getContentAsString());
         long exploitationId = createdNode.get("id").asLong();
+        long initialRepId = createdNode.get("representantId").asLong();
+
+        String updateExploitationJson = """
+                {
+                  "siret": "81234567800019",
+                  "raisonSociale": "GAEC des Trois Chênes - Modifié",
+                  "formeJuridique": "GAEC",
+                  "adresse": "Coussac-Bonneval",
+                  "dateAdhesion": "2020-01-15",
+                  "nbPartsSociales": 12
+                }
+                """;
+
+        mockMvc.perform(put("/api/exploitations/{id}", exploitationId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(updateExploitationJson))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nbPartsSociales").value(12));
 
         String addMemberJson = """
                 {
@@ -81,12 +135,42 @@ class AdherentControllerTest {
 
         long newMemberId = objectMapper.readTree(memberResult.getResponse().getContentAsString()).get("id").asLong();
 
+        mockMvc.perform(get("/api/exploitations/{id}/membres", exploitationId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2));
+
+        String updateMemberJson = """
+                {
+                  "nom": "Dupont",
+                  "prenom": "Luc",
+                  "telephone": "0600000099",
+                  "email": "luc.dupont.modifie@cuma.fr"
+                }
+                """;
+
+        mockMvc.perform(put("/api/exploitations/{id}/membres/{agriculteurId}", exploitationId, newMemberId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(updateMemberJson))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value("luc.dupont.modifie@cuma.fr"));
+
         mockMvc.perform(patch("/api/exploitations/{id}/representant/{agriculteurId}", exploitationId, newMemberId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.representantId").value(newMemberId));
 
+        // Suppression du représentant courant refusée (409)
+        mockMvc.perform(delete("/api/exploitations/{id}/membres/{agriculteurId}", exploitationId, newMemberId))
+                .andExpect(status().isConflict());
+
+        // Suppression de l'ancien représentant autorisée (204)
+        mockMvc.perform(delete("/api/exploitations/{id}/membres/{agriculteurId}", exploitationId, initialRepId))
+                .andExpect(status().isNoContent());
+
         mockMvc.perform(get("/api/exploitations/{id}", exploitationId))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.membres.length()").value(2));
+                .andExpect(jsonPath("$.membres.length()").value(1));
+
+        mockMvc.perform(delete("/api/exploitations/{id}", exploitationId))
+                .andExpect(status().isNoContent());
     }
 }

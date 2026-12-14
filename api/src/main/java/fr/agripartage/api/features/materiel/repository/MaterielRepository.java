@@ -37,6 +37,22 @@ public interface MaterielRepository extends JpaRepository<Materiel, Long> {
     boolean existsByCategorieId(Long categorieId);
 
     /**
+     * Vérifie si un agriculteur est responsable d'au moins un matériel.
+     *
+     * @param responsableId identifiant de l'agriculteur responsable
+     * @return vrai si au moins un matériel est sous sa responsabilité
+     */
+    boolean existsByResponsableId(Long responsableId);
+
+    /**
+     * Vérifie si au moins un membre d'une exploitation est responsable d'un matériel.
+     *
+     * @param exploitationId identifiant de l'exploitation
+     * @return vrai si au moins un matériel dépend d'un agriculteur de cette exploitation
+     */
+    boolean existsByResponsableExploitationId(Long exploitationId);
+
+    /**
      * Liste les matériels ayant un état opérationnel donné.
      *
      * @param etat état recherché
