@@ -34,6 +34,34 @@ public class Agriculteur {
     }
 
     public Agriculteur(String nom, String prenom, String telephone, String email, Exploitation exploitation) {
+        validerChamps(nom, prenom, telephone, email);
+        if (exploitation == null) {
+            throw new IllegalArgumentException("L'exploitation de rattachement est obligatoire.");
+        }
+        this.nom = nom.trim();
+        this.prenom = prenom.trim();
+        this.telephone = telephone.trim();
+        this.email = email.trim();
+        exploitation.ajouterMembre(this);
+    }
+
+    /**
+     * Met à jour les coordonnées d'un agriculteur membre (RG2).
+     *
+     * @param nom       nom de famille
+     * @param prenom    prénom
+     * @param telephone numéro de téléphone
+     * @param email     adresse email unique
+     */
+    public void mettreAJour(String nom, String prenom, String telephone, String email) {
+        validerChamps(nom, prenom, telephone, email);
+        this.nom = nom.trim();
+        this.prenom = prenom.trim();
+        this.telephone = telephone.trim();
+        this.email = email.trim();
+    }
+
+    private void validerChamps(String nom, String prenom, String telephone, String email) {
         if (nom == null || nom.isBlank() || prenom == null || prenom.isBlank()) {
             throw new IllegalArgumentException("Le nom et le prénom sont obligatoires.");
         }
@@ -43,14 +71,6 @@ public class Agriculteur {
         if (email == null || email.isBlank()) {
             throw new IllegalArgumentException("L'email est obligatoire.");
         }
-        if (exploitation == null) {
-            throw new IllegalArgumentException("L'exploitation de rattachement est obligatoire.");
-        }
-        this.nom = nom;
-        this.prenom = prenom;
-        this.telephone = telephone;
-        this.email = email;
-        exploitation.ajouterMembre(this);
     }
 
     void setExploitation(Exploitation exploitation) {
