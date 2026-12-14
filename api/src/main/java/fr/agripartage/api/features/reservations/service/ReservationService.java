@@ -2,6 +2,7 @@ package fr.agripartage.api.features.reservations.service;
 
 import fr.agripartage.api.features.adherents.model.Agriculteur;
 import fr.agripartage.api.features.adherents.repository.AgriculteurRepository;
+import fr.agripartage.api.features.bons.repository.BonDeTravailRepository;
 import fr.agripartage.api.features.materiel.model.Materiel;
 import fr.agripartage.api.features.materiel.repository.MaterielRepository;
 import fr.agripartage.api.features.reservations.dto.ReservationRequest;
@@ -28,15 +29,18 @@ public class ReservationService {
     private final ReservationRepository reservationRepository;
     private final MaterielRepository materielRepository;
     private final AgriculteurRepository agriculteurRepository;
+    private final BonDeTravailRepository bonDeTravailRepository;
 
     public ReservationService(
             ReservationRepository reservationRepository,
             MaterielRepository materielRepository,
-            AgriculteurRepository agriculteurRepository
+            AgriculteurRepository agriculteurRepository,
+            BonDeTravailRepository bonDeTravailRepository
     ) {
         this.reservationRepository = reservationRepository;
         this.materielRepository = materielRepository;
         this.agriculteurRepository = agriculteurRepository;
+        this.bonDeTravailRepository = bonDeTravailRepository;
     }
 
     /**
@@ -102,8 +106,8 @@ public class ReservationService {
      */
     public ReservationResponse annuler(Long id) {
         Reservation reservation = chargerReservation(id);
-        // Complété dans l'issue #18 avec bonDeTravailRepository.existsByReservationId(id)
-        reservation.annuler(false);
+        boolean possedeBons = bonDeTravailRepository.existsByReservationId(id);
+        reservation.annuler(possedeBons);
         return ReservationResponse.from(reservationRepository.save(reservation));
     }
 
@@ -184,16 +188,16 @@ public class ReservationService {
     }
 
     /**
-     * Liste les réservations confirmées passées à contrôler avant facturation (anomalie #7).
-     * Le filtrage excluant les réservations ayant déjà un bon de travail sera branché à l'issue #18.
+     * Liste les réservations confirmées passées sans aucun bon de travail associé (anomalie #7).
      *
-     * @return réservations confirmées dont la date de fin est dépassée
+     * @return réservations confirmées passées sans bon de travail
      */
     @Transactional(readOnly = true)
     public List<ReservationResponse> listerReservationsPasseesAVerifier() {
         return reservationRepository
                 .findByStatutAndDateFinBeforeOrderByDateDebutAsc(StatutReservation.CONFIRMEE, LocalDateTime.now())
                 .stream()
+                .filter(r -> !bonDeTravailRepository.existsByReservationId(r.getId()))
                 .map(ReservationResponse::from)
                 .toList();
     }

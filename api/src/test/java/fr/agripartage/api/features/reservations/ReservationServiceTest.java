@@ -3,6 +3,7 @@ package fr.agripartage.api.features.reservations;
 import fr.agripartage.api.features.adherents.model.Agriculteur;
 import fr.agripartage.api.features.adherents.model.Exploitation;
 import fr.agripartage.api.features.adherents.repository.AgriculteurRepository;
+import fr.agripartage.api.features.bons.repository.BonDeTravailRepository;
 import fr.agripartage.api.features.materiel.model.Automoteur;
 import fr.agripartage.api.features.materiel.model.Categorie;
 import fr.agripartage.api.features.materiel.repository.MaterielRepository;
@@ -46,6 +47,9 @@ class ReservationServiceTest {
 
     @Mock
     private AgriculteurRepository agriculteurRepository;
+
+    @Mock
+    private BonDeTravailRepository bonDeTravailRepository;
 
     @InjectMocks
     private ReservationService reservationService;
@@ -97,6 +101,10 @@ class ReservationServiceTest {
 
         assertThrows(IllegalStateException.class, () -> reservationService.supprimer(10L));
 
+        when(bonDeTravailRepository.existsByReservationId(10L)).thenReturn(true);
+        assertThrows(IllegalStateException.class, () -> reservationService.annuler(10L));
+
+        when(bonDeTravailRepository.existsByReservationId(10L)).thenReturn(false);
         ReservationResponse cancelled = reservationService.annuler(10L);
         assertEquals(StatutReservation.ANNULEE, cancelled.statut());
 

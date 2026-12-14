@@ -7,12 +7,12 @@ Documentation technique de la feature `features/reservations/` (issue **#17**).
 - **RG11** : Une `Reservation` porte sur un seul `Materiel`, est demandée par un `Agriculteur` (l'exploitation concernée est déduite via `demandeur.getExploitation()`), conserve sa `dateDemande` (ordre « premier arrivé, premier servi ») et impose `dateFin > dateDebut`.
 - **RG12** : Créée au statut `DEMANDEE`, elle ne peut passer `CONFIRMEE` via `confirmer()` que si le matériel est à l'état `DISPONIBLE`.
 - **RG13** : Deux réservations `CONFIRMEE` d'un même matériel ne peuvent jamais se chevaucher (`chevauche(Reservation)` vérifie le recouvrement strict `dateDebut < autre.dateFin && dateFin > autre.dateDebut`).
-- **RG14** : `annuler(boolean possedeBonsDeTravail)` refuse l'annulation si la réservation est déjà `ANNULEE` ou si elle a donné lieu à au moins un `BonDeTravail`. *(Le contrôle via `bonDeTravailRepository.existsByReservationId(id)` sera branché dans l'issue #18 `bons`.)*
+- **RG14** : `annuler(boolean possedeBonsDeTravail)` refuse l'annulation si la réservation est déjà `ANNULEE` ou si elle a donné lieu à au moins un `BonDeTravail` (vérifié via `bonDeTravailRepository.existsByReservationId(id)`).
 
 ## Contrôles métier complémentaires
 
 - **Alerte panne (anomalie #4)** : `GET /api/reservations/alertes-panne` signale les réservations confirmées à venir dont le matériel est passé à l'état `EN_PANNE`.
-- **Réservations passées à contrôler (anomalie #7)** : `GET /api/reservations/a-verifier` liste les réservations confirmées dont la date de fin est dépassée *(le filtrage excluant celles déjà associées à un bon de travail sera branché dans l'issue #18)*.
+- **Réservations passées à contrôler (anomalie #7)** : `GET /api/reservations/a-verifier` liste les réservations confirmées dont la date de fin est dépassée et qui ne possèdent aucun `BonDeTravail`.
 
 ## Endpoints REST (`/api/reservations`)
 
