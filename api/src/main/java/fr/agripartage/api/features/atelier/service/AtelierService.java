@@ -256,6 +256,9 @@ public class AtelierService {
      */
     public void supprimerIntervention(Long id) {
         Intervention intervention = chargerIntervention(id);
+        if (intervention.getFacture() != null) {
+            throw new IllegalStateException("Impossible de supprimer une intervention dont la franchise est déjà facturée.");
+        }
         interventionRepository.delete(intervention);
     }
 
