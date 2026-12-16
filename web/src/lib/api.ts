@@ -555,6 +555,15 @@ export const adherentsApi = {
 
 export const materielApi = {
   listerCategories: () => apiRequest<CategorieApiDto[]>("/api/categories"),
+  creerCategorie: (payload: {
+    libelle: string;
+    uniteFacturation: UniteFacturation;
+    avecChauffeurPossible: boolean;
+  }) =>
+    apiRequest<CategorieApiDto>("/api/categories", {
+      method: "POST",
+      body: payload,
+    }),
   definirTarif: (categorieId: number, annee: number, tarifHT: number) =>
     apiRequest<CategorieApiDto>(`/api/categories/${categorieId}/tarifs/${annee}`, {
       method: "PUT",

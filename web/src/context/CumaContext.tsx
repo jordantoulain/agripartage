@@ -48,6 +48,7 @@ import type {
   Salarie,
   Tarif,
   TypeIntervention,
+  UniteFacturation,
 } from "@/types/domain";
 
 export interface ActionResult {
@@ -160,6 +161,13 @@ interface CumaContextValue {
     annee: number,
     tarifHT: number
   ) => Promise<ActionResult>;
+  createCategorie: (input: {
+    libelle: string;
+    uniteFacturation: UniteFacturation;
+    avecChauffeurPossible: boolean;
+    anneeTarif?: number;
+    tarifHT?: number;
+  }) => Promise<ActionResult>;
   createExploitation: (input: {
     siret: string;
     raisonSociale: string;
@@ -890,6 +898,43 @@ export function CumaProvider({ children }: { children: React.ReactNode }) {
     [refreshData]
   );
 
+  const createCategorie = useCallback(
+    async (input: {
+      libelle: string;
+      uniteFacturation: UniteFacturation;
+      avecChauffeurPossible: boolean;
+      anneeTarif?: number;
+      tarifHT?: number;
+    }): Promise<ActionResult> => {
+      try {
+        const created = await materielApi.creerCategorie({
+          libelle: input.libelle.trim(),
+          uniteFacturation: input.uniteFacturation,
+          avecChauffeurPossible: input.avecChauffeurPossible,
+        });
+        if (input.tarifHT && input.tarifHT > 0) {
+          await materielApi.definirTarif(
+            created.id,
+            input.anneeTarif ?? 2026,
+            input.tarifHT
+          );
+        }
+        await refreshData();
+        return {
+          ok: true,
+          message: `Catégorie "${created.libelle}" créée.`,
+        };
+      } catch (err) {
+        await refreshData();
+        return {
+          ok: false,
+          message: toErrorMessage(err, "Impossible de créer la catégorie."),
+        };
+      }
+    },
+    [refreshData]
+  );
+
   const createExploitation = useCallback(
     async (input: {
       siret: string;
@@ -971,6 +1016,7 @@ export function CumaProvider({ children }: { children: React.ReactNode }) {
         genererFactureMois,
         verifierRetardsFactures,
         updateTarif,
+        createCategorie,
         createExploitation,
       }}
     >
